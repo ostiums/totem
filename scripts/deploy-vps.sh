@@ -212,6 +212,6 @@ wait_healthy "$build_id" "$release"
 echo "Deployed $build_id; rollback configuration: $backup"
 REMOTE
 # One SSH transfer; the unique upload is removed even if activation fails.
-tar -czf "$build/payload.tar.gz" -C "$build" deploy.sh runtime
+COPYFILE_DISABLE=1 tar --no-xattrs -czf "$build/payload.tar.gz" -C "$build" deploy.sh runtime
 printf 'Deploying commit %s to %s\n' "$commit" "$host"
 ssh -- "$host" "set -eu; upload=\$(mktemp -d /tmp/totem-upload.XXXXXXXX); trap 'rm -rf \"\$upload\"' EXIT; tar -xzf - -C \"\$upload\"; if [ \"\$(id -u)\" = 0 ]; then bash \"\$upload/deploy.sh\" \"\$upload\" '$commit' '$health' </dev/null; else sudo -n bash \"\$upload/deploy.sh\" \"\$upload\" '$commit' '$health' </dev/null; fi" < "$build/payload.tar.gz"
